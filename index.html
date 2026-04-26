@@ -1,490 +1,409 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Ruleta Smash Bros - Condiciones de Partida</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Smash Roulette</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
 
-        body {
-            min-height: 100vh;
-            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Segoe UI', 'Poppins', 'Impact', system-ui, -apple-system, 'Montserrat', sans-serif;
-            padding: 20px;
-        }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
 
-        /* Contenedor principal estilo "arcade" */
-        .container {
-            max-width: 800px;
-            width: 100%;
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(3px);
-            border-radius: 70px;
-            padding: 20px 20px 40px;
-            box-shadow: 0 25px 45px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,215,0,0.3);
-            transition: all 0.2s;
-        }
+    .container {
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.5rem 1rem 2rem;
+    }
 
-        h1 {
-            text-align: center;
-            font-size: 2rem;
-            letter-spacing: 3px;
-            background: linear-gradient(135deg, #FFD966, #FFA500, #FF4500);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 8px rgba(255,100,0,0.5);
-            margin-bottom: 5px;
-        }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #F5C842;
+      letter-spacing: 2px;
+      text-align: center;
+    }
 
-        .sub {
-            text-align: center;
-            color: #bbb;
-            font-weight: bold;
-            font-size: 0.85rem;
-            margin-bottom: 25px;
-            border-bottom: 1px dashed #ffaa3355;
-            display: inline-block;
-            width: auto;
-            margin-left: auto;
-            margin-right: auto;
-            padding-bottom: 6px;
-        }
+    .wheel-wrap {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      flex-shrink: 0;
+    }
 
-        /* área de la ruleta */
-        .roulette-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 15px 0 25px;
-            position: relative;
-        }
+    #rouletteCanvas {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: block;
+      box-shadow: 0 0 0 6px #1a1a2e, 0 16px 40px rgba(0,0,0,0.6);
+    }
 
-        canvas {
-            background: #1e1a1f;
-            border-radius: 50%;
-            box-shadow: 0 0 0 8px #2a241f, 0 20px 35px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,200,0.2);
-            transition: filter 0.2s;
-            max-width: 100%;
-            height: auto;
-            cursor: pointer;
-        }
+    .pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 22px solid #F5C842;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      z-index: 10;
+    }
 
-        .spin-btn {
-            margin-top: 20px;
-            background: radial-gradient(circle at 30% 10%, #f0b429, #c97e0a);
-            border: none;
-            font-size: 1.9rem;
-            font-weight: bold;
-            padding: 12px 35px;
-            border-radius: 60px;
-            color: #1e1a1f;
-            text-shadow: 0 1px 0 #ffdd88;
-            letter-spacing: 2px;
-            box-shadow: 0 8px 0 #7a3e00;
-            transition: 0.08s linear;
-            cursor: pointer;
-            font-family: inherit;
-            width: 260px;
-        }
+    .spin-btn {
+      background: #F5C842;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 11px 0;
+      border-radius: 50px;
+      color: #1a1400;
+      cursor: pointer;
+      width: 200px;
+      font-family: inherit;
+      border-bottom: 3px solid #B8860B;
+      transition: transform 0.08s, border-bottom-width 0.08s;
+      letter-spacing: 0.5px;
+    }
+    .spin-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-        .spin-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 4px 0 #7a3e00;
-        }
+    .result-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(245,200,66,0.25);
+      border-radius: 20px;
+      padding: 1.1rem 1.4rem;
+      width: 100%;
+      text-align: center;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.8s;
+    }
 
-        /* tarjeta del resultado */
-        .result-card {
-            background: #0f0e17c9;
-            backdrop-filter: blur(12px);
-            border-radius: 48px;
-            padding: 20px 18px;
-            margin: 20px 10px 10px;
-            border-left: 6px solid #ffaa33;
-            border-right: 2px solid #ffaa3366;
-            text-align: center;
-            transition: 0.2s;
-        }
+    .result-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #888;
+      font-weight: 600;
+    }
 
-        .result-label {
-            font-size: 1rem;
-            text-transform: uppercase;
-            color: #ffcc77;
-            letter-spacing: 3px;
-            font-weight: 600;
-        }
+    .condition-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #f0ead0;
+      line-height: 1.5;
+    }
 
-        .condition-text {
-            font-size: 1.7rem;
-            font-weight: 800;
-            margin: 12px 0;
-            color: #FFF5E0;
-            text-shadow: 0 2px 5px black;
-            word-break: break-word;
-            line-height: 1.3;
-        }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 14px;
+      border-radius: 50px;
+    }
+    .badge-buff     { background: #14532d; color: #86efac; }
+    .badge-nerf     { background: #450a0a; color: #fca5a5; }
+    .badge-restrict { background: #422006; color: #fcd34d; }
+    .badge-tecnico  { background: #172554; color: #93c5fd; }
+    .badge-caos     { background: #2e1065; color: #c4b5fd; }
+    .badge-fisico   { background: #1f2937; color: #9ca3af; }
+    .badge-roleplay { background: #500724; color: #f9a8d4; }
+    .badge-extremo  { background: #3b0000; color: #fca5a5; }
 
-        .condition-category {
-            display: inline-block;
-            background: #222;
-            padding: 5px 15px;
-            border-radius: 50px;
-            font-size: 0.7rem;
-            font-weight: bold;
-            color: #ffaa66;
-            margin-top: 6px;
-        }
+    .reroll-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 7px 20px;
+      font-size: 0.85rem;
+      color: #888;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .reroll-btn:hover { background: rgba(255,255,255,0.07); color: #ccc; }
+    .reroll-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* botón reset / nuevo giro */
-        .extra-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 15px;
-        }
+    footer {
+      font-size: 0.7rem;
+      color: #444;
+      text-align: center;
+      margin-top: 6px;
+    }
 
-        .sec-btn {
-            background: #25222e;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 50px;
-            color: #ffdd99;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.1s;
-            font-family: monospace;
-            font-size: 0.9rem;
-        }
-
-        .sec-btn:active {
-            background: #3f3a4e;
-            transform: scale(0.96);
-        }
-
-        footer {
-            font-size: 0.7rem;
-            text-align: center;
-            color: #aaa;
-            margin-top: 25px;
-        }
-
-        @media (max-width: 550px) {
-            .container {
-                padding: 15px;
-            }
-            .condition-text {
-                font-size: 1.3rem;
-            }
-            .spin-btn {
-                font-size: 1.4rem;
-                width: 220px;
-                padding: 10px 20px;
-            }
-            h1 {
-                font-size: 1.5rem;
-            }
-        }
-    </style>
+    @media (max-width: 380px) {
+      .wheel-wrap { width: 280px; height: 280px; }
+      #rouletteCanvas { width: 280px; height: 280px; }
+      h1 { font-size: 1.2rem; }
+    }
+  </style>
 </head>
 <body>
+
 <div class="container">
-    <h1>⚡ SMASH ROULETTE ⚡</h1>
-    <div style="text-align: center;"><span class="sub">Gira el destino de la partida</span></div>
+  <h1>⚡ Smash Roulette ⚡</h1>
 
-    <div class="roulette-area">
-        <canvas id="rouletteCanvas" width="500" height="500" style="width:100%; height:auto; max-width:500px; aspect-ratio:1/1"></canvas>
-        <button class="spin-btn" id="spinButton">🎲 GIRAR 🎲</button>
-    </div>
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="rouletteCanvas" width="640" height="640"></canvas>
+  </div>
 
-    <div class="result-card" id="resultCard">
-        <div class="result-label">⚔️ CONDICIÓN ACTIVA ⚔️</div>
-        <div class="condition-text" id="conditionDisplay">¡Gira la ruleta!</div>
-        <div class="condition-category" id="categoryBadge">Esperando...</div>
-    </div>
-    <div class="extra-buttons">
-        <button class="sec-btn" id="rerollBtn">🔄 Nueva partida / Re-giro</button>
-    </div>
-    <footer>🔥 Reglas locas para Smash Bros 🔥<br>¡Usa imaginación y diviértete con tus amigos!</footer>
+  <button class="spin-btn" id="spinBtn">🎲 Girar</button>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-label">Condición activa</div>
+    <div class="condition-text" id="condText">Gira la ruleta para comenzar</div>
+    <span class="badge badge-restrict" id="catBadge" style="display:none"></span>
+  </div>
+
+  <button class="reroll-btn" id="rerollBtn">🔄 Nueva partida / Re-giro</button>
+
+  <footer>🔥 Reglas locas para Smash Bros — ¡diviértete! 🔥</footer>
 </div>
 
 <script>
-    (function() {
-        // ---------- LISTA DE CONDICIONES ÉPICAS Y SALVAJES ----------
-        // Cada objeto: texto, categoría (para estilo)
-        const conditions = [
-            { text: "✨ Puedes hacer un ataque normal PRIMERO", category: "Buffo menor" },
-            { text: "⛔ Solo puedes juagr con TILTs", category: "Limitación" },
-            { text: "🎯 Si haces un PARRY, puedes dar un TILT en el CENTRO del campo", category: "Técnico" },
-            { text: "🔇 No puedes hacer ningun ataque para hacer Spike", category: "Desafío" },
-            { text: "🕹️ JUEGA CON EL CONTROL AL REVÉS", category: "Salvaje" },
-            { text: "🚫 ¡NO PUEDES MOVERTE en toda la partida! Solo golpes en el sitio", category: "Extremo" },
-            { text: "🔇 Si haces parry, te quitas una vida", category: "Desafío" },
-            { text: "💔 Tu RIVAL empieza con 2 VIDAS MENOS", category: "Ventaja brutal" },
-            { text: "❤️‍🔥 Tu empiezas con 2 VIDAS MENOS (cuidado!)", category: "Desventaja infernal" },
-            { text: "⛔ Solo puedes juagr con Ataques fuertes", category: "Limitación" },
-            { text: "🔇 No puedes usar Counter", category: "Desafío" },
-            { text: "👑 SÓLO ATAQUES ESPECIALES (B). No uses A ni smash", category: "Restricción" },
-            { text: "🦶 Solo patadas y ataques de pie (sin puños)", category: "Estilo raro" },
-            { text: "⛔ Solo puedes juagr con Ataques Aereos", category: "Limitación" },
-            { text: "📢 Tienes que anunciar cada movimiento en VOZ ALTA o pierdes stock cada vez que no lo hagas", category: "Roleplay" },
-            { text: "🔄 Cambien de personaje por el del rival", category: "Caos" },
-            { text: "⛔ prohibido hacer GRAB de cualquier tipo", category: "Limitación" },
-            { text: "🧠 Juega con UNA mano solamente", category: "Físico" },
-            { text: "👑 Si haces 3 parrys seguidos sin recibir daño, ganas la partida", category: "Ventaja brutal" },
-            { text: "🔇 Sin usar escudos ni esquives", category: "Desafío" },
-            { text: "🕹️ Elimina a tu rival en 3 minutos o PIERDES", category: "Salvaje" },
-            { text: "⛔ Si estás Jugando héroe, Matate. Pierdes en Automático", category: "Limitación" },
-            { text: "🌀 Si te hacen un spike, pierdes una vida adicional (solo aplica 1 vez)", category: "Mortal" }
-        ];
+(function () {
+  const CONDITIONS = [
+    { text: "Primer ataque es un normal tuyo gratis",                            cat: "Buff",        emoji: "🟢" },
+    { text: "Solo puedes usar tilts",                                             cat: "Restricción", emoji: "🟡" },
+    { text: "Si haces parry, lanzas un tilt desde el centro",                    cat: "Técnico",     emoji: "🎯" },
+    { text: "No puedes hacer ataques de spike",                                   cat: "Nerf",        emoji: "🔴" },
+    { text: "¡Juega con el control al revés!",                                    cat: "Caos",        emoji: "🔃" },
+    { text: "No puedes moverte. Solo golpeas desde tu posición",                  cat: "Extremo",     emoji: "🚫" },
+    { text: "Cada parry que hagas te quita una vida",                             cat: "Nerf",        emoji: "💀" },
+    { text: "Tu rival empieza con 2 vidas menos",                                 cat: "Buff",        emoji: "👑" },
+    { text: "Tú empiezas con 2 vidas menos",                                      cat: "Nerf",        emoji: "💔" },
+    { text: "Solo puedes usar ataques fuertes (smash)",                           cat: "Restricción", emoji: "💥" },
+    { text: "Prohibido usar Counter",                                             cat: "Restricción", emoji: "⛔" },
+    { text: "Solo ataques especiales (B). Nada de A ni smash",                   cat: "Restricción", emoji: "🔵" },
+    { text: "Solo ataques en el aire. Nada de tierra",                            cat: "Restricción", emoji: "🦅" },
+    { text: "Anuncia cada movimiento en voz alta o pierdes un stock",             cat: "Roleplay",    emoji: "📢" },
+    { text: "Cambien de personaje por el del rival",                              cat: "Caos",        emoji: "🔄" },
+    { text: "Ningún tipo de agarre (grab) permitido",                             cat: "Restricción", emoji: "✋" },
+    { text: "Juega con una sola mano",                                            cat: "Físico",      emoji: "🖐" },
+    { text: "3 parrys seguidos sin recibir daño = victoria automática",           cat: "Buff",        emoji: "🛡" },
+    { text: "Sin escudos ni esquives",                                            cat: "Nerf",        emoji: "🙈" },
+    { text: "Elimina a tu rival en 3 minutos o pierdes",                          cat: "Caos",        emoji: "⏱" },
+    { text: "Si juegas con Héroe, pierdes automáticamente",                       cat: "Extremo",     emoji: "☠" },
+    { text: "Juega solo con un Joy-Con",                                          cat: "Físico",      emoji: "🕹" },
+    { text: "Solo agarres (grabs). Nada más",                                    cat: "Restricción", emoji: "🤼" },
+    { text: "El suelo es lava — salta continuamente",                             cat: "Caos",        emoji: "🌋" },
+    { text: "Haz sentadillas mientras juegas",                                    cat: "Físico",      emoji: "🏋" },
+    { text: "Si llegas a 100% de daño, pierdes el stock",                         cat: "Nerf",        emoji: "📊" },
+    { text: "Taunt obligatorio cada 10 segundos",                                 cat: "Roleplay",    emoji: "🎭" },
+    { text: "No puedes repetir el mismo movimiento dos veces seguidas",           cat: "Técnico",     emoji: "🔀" },
+    { text: "Cuando haya un 67 en pantalla, suelta el control 2 segundos y haz 67",       cat: "Caos",        emoji: "😂" },
+    { text: "Si te hacen un spike, pierdes una vida extra (solo 1 vez)",          cat: "Nerf",        emoji: "💣" },
+    { text: "Sin usar ataques aéreos toda la partida",                            cat: "Restricción", emoji: "🦶" }
+  ];
 
-        // Variables de la ruleta
-        let canvas = document.getElementById('rouletteCanvas');
-        let ctx = canvas.getContext('2d');
-        let spinButton = document.getElementById('spinButton');
-        let conditionDisplay = document.getElementById('conditionDisplay');
-        let categoryBadge = document.getElementById('categoryBadge');
-        let rerollBtn = document.getElementById('rerollBtn');
+  const CAT_COLORS = {
+    "Buff":        { fill: "#22c55e", dark: "#15803d" },
+    "Nerf":        { fill: "#ef4444", dark: "#b91c1c" },
+    "Restricción": { fill: "#f59e0b", dark: "#b45309" },
+    "Técnico":     { fill: "#3b82f6", dark: "#1d4ed8" },
+    "Caos":        { fill: "#8b5cf6", dark: "#6d28d9" },
+    "Físico":      { fill: "#6b7280", dark: "#4b5563" },
+    "Roleplay":    { fill: "#ec4899", dark: "#be185d" },
+    "Extremo":     { fill: "#dc2626", dark: "#991b1b" }
+  };
 
-        let currentAngle = 0;        // ángulo actual de la ruleta en radianes
-        let spinning = false;
-        let animFrame = null;
-        let spinStartTime = 0;
-        let spinDuration = 1800;      // duración del giro (ms)
-        let finalIndex = -1;          // índice de la condición ganadora
-        let currentCondition = null;   // condición activa mostrada
+  const CAT_BADGE = {
+    "Buff":        "badge-buff",
+    "Nerf":        "badge-nerf",
+    "Restricción": "badge-restrict",
+    "Técnico":     "badge-tecnico",
+    "Caos":        "badge-caos",
+    "Físico":      "badge-fisico",
+    "Roleplay":    "badge-roleplay",
+    "Extremo":     "badge-extremo"
+  };
 
-        // colores vivos estilo "Counter-Strike" / neón
-        const colorPalette = [
-            "#E63946", "#F4A261", "#2A9D8F", "#E9C46A", "#6A4E9B", "#E76F51", 
-            "#48CAE4", "#9C89B8", "#F77F00", "#4C9A8A", "#D62828", "#FCA311",
-            "#5E548E", "#B5838D", "#6D6875", "#FFB703", "#FB8500", "#2B2D42",
-            "#8D99AE", "#EF233C"
-        ];
+  const canvas   = document.getElementById('rouletteCanvas');
+  const ctx      = canvas.getContext('2d');
+  const spinBtn  = document.getElementById('spinBtn');
+  const rerollBtn= document.getElementById('rerollBtn');
+  const condText = document.getElementById('condText');
+  const catBadge = document.getElementById('catBadge');
+  const resultCard = document.getElementById('resultCard');
 
-        // Dibujar la ruleta completa
-        function drawWheel() {
-            const count = conditions.length;
-            const angleStep = (Math.PI * 2) / count;
-            const radius = canvas.width / 2;
-            const centerX = radius;
-            const centerY = radius;
+  const N    = CONDITIONS.length;
+  const STEP = (Math.PI * 2) / N;
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            for (let i = 0; i < count; i++) {
-                const start = currentAngle + i * angleStep;
-                const end = start + angleStep;
-                // color
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, start, end);
-                ctx.fillStyle = colorPalette[i % colorPalette.length];
-                ctx.fill();
-                ctx.save();
-                ctx.shadowBlur = 0;
-                ctx.strokeStyle = "#FFE6A7";
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                
-                // dibujar texto segmentado (pequeño pero legible)
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(start + angleStep / 2);
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                let textRadius = radius * 0.68;
-                let shortText = conditions[i].text.length > 28 ? conditions[i].text.substring(0, 25)+"..." : conditions[i].text;
-                ctx.font = `bold ${Math.max(12, Math.min(18, radius * 0.07))}px "Segoe UI", "Poppins"`;
-                ctx.fillStyle = "#FFF9E8";
-                ctx.shadowColor = "black";
-                ctx.shadowBlur = 3;
-                ctx.fillText(shortText, textRadius, 8);
-                ctx.restore();
-            }
-            // círculo interior + puntero
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, radius * 0.12, 0, 2 * Math.PI);
-            ctx.fillStyle = "#FFD966";
-            ctx.shadowBlur = 8;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, radius * 0.07, 0, 2 * Math.PI);
-            ctx.fillStyle = "#1A1C29";
-            ctx.fill();
-            
-            // dibujar marca fija (triángulo superior)
-            ctx.beginPath();
-            let markerX = centerX;
-            let markerY = centerY - radius - 8;
-            ctx.moveTo(markerX - 12, markerY + 12);
-            ctx.lineTo(markerX, markerY - 4);
-            ctx.lineTo(markerX + 12, markerY + 12);
-            ctx.fillStyle = "#F0C45A";
-            ctx.shadowBlur = 6;
-            ctx.fill();
-            ctx.fillStyle = "#B97F10";
-            ctx.font = "bold 20px monospace";
-            ctx.shadowBlur = 3;
-            ctx.fillText("▼", markerX-7, markerY+10);
-        }
+  let currentAngle = 0;
+  let spinning     = false;
+  let lastIndex    = -1;
 
-        // Obtener el índice según el ángulo actual (puntero fijo arriba: ángulo -PI/2)
-        function getCurrentIndexFromAngle() {
-            const count = conditions.length;
-            const angleStep = (Math.PI * 2) / count;
-            // La dirección de la flecha es hacia arriba (ángulo -PI/2). 
-            // Para saber qué segmento apunta la flecha: 
-            // Calculamos el ángulo del vector desde centro hasta el punto de la flecha (misma dirección que -PI/2)
-            const pointerAngle = -Math.PI / 2;   // hacia arriba
-            // El borde del segmento está rotado por currentAngle, entonces el ángulo "absoluto" de la ruleta en ese punto?
-            // El segmento i se extiende desde currentAngle + i*step hasta currentAngle+(i+1)*step.
-            // Hallar i tal que pointerAngle esté dentro del rango, normalizando.
-            let rawAngle = pointerAngle;
-            // normalizar entre 0 y 2pi
-            let normPointer = (rawAngle + 2*Math.PI) % (2*Math.PI);
-            for (let i = 0; i < count; i++) {
-                let start = (currentAngle + i * angleStep) % (2*Math.PI);
-                let end = (currentAngle + (i+1) * angleStep) % (2*Math.PI);
-                if (start < end) {
-                    if (normPointer >= start && normPointer < end) return i;
-                } else {
-                    // cruza el 0
-                    if (normPointer >= start || normPointer < end) return i;
-                }
-            }
-            return 0;
-        }
+  function drawWheel() {
+    const cx = 320, cy = 320, r = 300;
+    ctx.clearRect(0, 0, 640, 640);
 
-        // Animar giro (decaimiento cuadrático)
-        function startSpin() {
-            if (spinning) return;
-            // seleccionar un índice aleatorio final
-            const totalConditions = conditions.length;
-            finalIndex = Math.floor(Math.random() * totalConditions);
-            // Determinar ángulo de destino: queremos que cuando pare, la flecha apunte al segmento 'finalIndex'
-            // Calculamos el ángulo actual de la ruleta y el ángulo necesario.
-            const angleStep = (Math.PI * 2) / totalConditions;
-            // Encontrar el offset actual: necesitamos que el segmento finalIndex quede centrado en pointerAngle (-PI/2)
-            // El centro del segmento i es: currentAngle + i*angleStep + angleStep/2
-            // Queremos que centro_deseado = pointerAngle (aprox) → currentAngle_nuevo = pointerAngle - (i*angleStep + angleStep/2)
-            let targetRaw = (-Math.PI/2) - (finalIndex * angleStep + angleStep/2);
-            // normalizar targetRaw entre 0 y 2pi
-            let targetAngle = ((targetRaw % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
-            let startAngle = currentAngle;
-            let delta = targetAngle - startAngle;
-            // elegir la dirección más corta? pero para giro divertido daremos varias vueltas
-            // Calculamos giro: queremos dar entre 4 y 8 vueltas completas + delta
-            let fullTurns = 6 + Math.floor(Math.random() * 5); // 6 a 10 vueltas
-            let totalDelta = (fullTurns * 2 * Math.PI) + delta;
-            // animación por tiempo
-            spinStartTime = performance.now();
-            spinning = true;
-            spinButton.disabled = true;
-            spinButton.style.opacity = "0.6";
-            
-            function step(now) {
-                const elapsed = now - spinStartTime;
-                let t = Math.min(1, elapsed / spinDuration);
-                // easeOutCubic
-                const ease = 1 - Math.pow(1 - t, 3);
-                const newAngle = startAngle + totalDelta * ease;
-                currentAngle = newAngle % (2 * Math.PI);
-                drawWheel();
-                if (t < 1) {
-                    animFrame = requestAnimationFrame(step);
-                } else {
-                    // finalizado, ajuste exacto al target angle
-                    currentAngle = targetAngle;
-                    drawWheel();
-                    // determinar el índice ganador
-                    const winningIdx = getCurrentIndexFromAngle();
-                    const winningCondition = conditions[winningIdx];
-                    currentCondition = winningCondition;
-                    conditionDisplay.innerText = winningCondition.text;
-                    categoryBadge.innerText = `⚡ ${winningCondition.category} ⚡`;
-                    // efecto visual card
-                    const card = document.getElementById('resultCard');
-                    card.style.transform = "scale(1.02)";
-                    setTimeout(() => { card.style.transform = ""; }, 200);
-                    spinning = false;
-                    spinButton.disabled = false;
-                    spinButton.style.opacity = "1";
-                    cancelAnimationFrame(animFrame);
-                }
-            }
-            animFrame = requestAnimationFrame(step);
-        }
+    for (let i = 0; i < N; i++) {
+      const start = currentAngle + i * STEP;
+      const end   = start + STEP;
+      const col   = CAT_COLORS[CONDITIONS[i].cat] || { fill: "#888", dark: "#555" };
 
-        // Función para reset o re-giro manual (fuerza una nueva condición sin girar visual? mejor un re-giro idéntico a girar)
-        function forceNewSpin() {
-            if (spinning) return;
-            startSpin();
-        }
-        
-        // Inicializar la ruleta con condiciones aleatorias y ángulo random para empezar vistoso
-        function initRoulette() {
-            // ángulo aleatorio inicial
-            currentAngle = Math.random() * 2 * Math.PI;
-            drawWheel();
-            // mostrar condición inicial según puntero
-            let initIdx = getCurrentIndexFromAngle();
-            let initCond = conditions[initIdx];
-            conditionDisplay.innerText = initCond.text;
-            categoryBadge.innerText = `⚡ ${initCond.category} ⚡`;
-            currentCondition = initCond;
-        }
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 === 0 ? col.fill : col.dark;
+      ctx.fill();
 
-        // Eventos
-        spinButton.addEventListener('click', () => {
-            if (!spinning) startSpin();
-        });
-        
-        rerollBtn.addEventListener('click', () => {
-            if (!spinning) startSpin();
-        });
-        
-        // Ajustar canvas al tamaño responsivo (resolución)
-        function resizeCanvas() {
-            const container = canvas.parentElement;
-            const maxSize = Math.min(container.clientWidth, 500);
-            canvas.style.width = `${maxSize}px`;
-            canvas.style.height = `${maxSize}px`;
-            // El canvas dibujo interno mantiene resolución 500x500
-            if (canvas.width !== 500) {
-                canvas.width = 500;
-                canvas.height = 500;
-                drawWheel();
-            } else {
-                drawWheel();
-            }
-        }
-        
-        window.addEventListener('resize', () => {
-            resizeCanvas();
-            drawWheel();
-        });
-        
-        resizeCanvas();
-        initRoulette();
-        
-        // agregar tooltip interactivo si se desea click al canvas (opcional) girar también
-        canvas.addEventListener('click', () => {
-            if (!spinning) startSpin();
-        });
-        
-        // Asegurar que se vea elegante al cargar
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + r * Math.cos(start), cy + r * Math.sin(start));
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const mid = start + STEP / 2;
+      const tr  = r * 0.62;
+      const tx  = cx + tr * Math.cos(mid);
+      const ty  = cy + tr * Math.sin(mid);
+
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(mid + Math.PI / 2);
+
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = 4;
+      ctx.fillStyle = "#fff";
+      ctx.fillText(CONDITIONS[i].emoji, 0, -14);
+
+      const label = CONDITIONS[i].text.length > 22
+        ? CONDITIONS[i].text.substring(0, 20) + "…"
+        : CONDITIONS[i].text;
+      ctx.font = "bold 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.shadowBlur = 3;
+      ctx.fillStyle = "#fff";
+      ctx.fillText(label, 0, 5);
+      ctx.restore();
+    }
+
+    // outer ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // center hub
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = "#0a0f1e";
+    ctx.fill();
+    ctx.strokeStyle = "#F5C842";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.font = "26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff";
+    ctx.fillText("⚡", cx, cy);
+  }
+
+  function getIndexAtPointer() {
+    const pointer = -Math.PI / 2;
+    let norm = ((pointer - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(norm / STEP) % N;
+  }
+
+  function showResult(idx) {
+    const cond = CONDITIONS[idx];
+    condText.textContent = cond.text;
+    catBadge.style.display = "inline-block";
+    catBadge.textContent = cond.cat;
+    catBadge.className = "badge " + (CAT_BADGE[cond.cat] || "badge-restrict");
+    const col = CAT_COLORS[cond.cat];
+    if (col) {
+      resultCard.style.borderColor = col.fill + "88";
+      setTimeout(() => { resultCard.style.borderColor = "rgba(245,200,66,0.25)"; }, 1500);
+    }
+  }
+
+  function spin() {
+    if (spinning) return;
+
+    let targetIdx;
+    do { targetIdx = Math.floor(Math.random() * N); }
+    while (targetIdx === lastIndex);
+    lastIndex = targetIdx;
+
+    const sectorCenter = targetIdx * STEP + STEP / 2;
+    let targetAngle = (-Math.PI / 2 - sectorCenter);
+    targetAngle = ((targetAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+    const startAngle = currentAngle;
+    let delta = targetAngle - startAngle;
+    if (delta < 0) delta += Math.PI * 2;
+
+    const fullTurns  = 6 + Math.floor(Math.random() * 4);
+    const totalDelta = fullTurns * Math.PI * 2 + delta;
+    const duration   = 2000 + Math.random() * 600;
+    const startTime  = performance.now();
+
+    spinning = true;
+    spinBtn.disabled  = true;
+    rerollBtn.disabled = true;
+    spinBtn.textContent = "Girando…";
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      currentAngle = (startAngle + totalDelta * easeOut(t)) % (Math.PI * 2);
+      drawWheel();
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        currentAngle = targetAngle;
         drawWheel();
-    })();
+        showResult(targetIdx);
+        spinning = false;
+        spinBtn.disabled  = false;
+        rerollBtn.disabled = false;
+        spinBtn.textContent = "🎲 Girar";
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  spinBtn.addEventListener('click', spin);
+  rerollBtn.addEventListener('click', spin);
+  canvas.addEventListener('click', () => { if (!spinning) spin(); });
+
+  currentAngle = Math.random() * Math.PI * 2;
+  drawWheel();
+  const initIdx = getIndexAtPointer();
+  showResult(initIdx);
+  lastIndex = initIdx;
+})();
 </script>
 </body>
 </html>
